@@ -8,6 +8,8 @@
 
 *"Keep Your Park Beating."*
 
+[![Project Presentation](https://img.shields.io/badge/Project%20Presentation-View%20Slides-8B5CF6?style=for-the-badge&logo=canva&logoColor=white)](https://canva.link/s6n8wfk7bzcre1l)
+
 [![Java](https://img.shields.io/badge/Java-21-orange?style=for-the-badge&logo=openjdk)](https://openjdk.org/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4.0-brightgreen?style=for-the-badge&logo=springboot)](https://spring.io/projects/spring-boot)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue?style=for-the-badge&logo=postgresql)](https://www.postgresql.org/)
@@ -19,6 +21,12 @@
 ---
 
 **ParkPulse (v2.0.0)** is a full-stack enterprise application built with **Java 21** and **Spring Boot 3.4.0**, featuring an embedded, zero-dependency Single-Page Application (SPA) written in **Vanilla JavaScript and CSS**. It unifies guest experiences (live ride status, ticketing, food pre-orders, digital E-Passes) with internal park operations (POS checkouts, RFID wristband wallets, ride maintenance gates, and role-based staff governance), accompanied by a multi-layered **Quality Assurance & Testing Portfolio**.
+
+---
+## Project Presentation & Resources
+
+- **Presentation Slides (Canva):** https://canva.link/s6n8wfk7bzcre1l
+- **Full QA & Graduation Documentation:** `MON_Team_Graduation_Project_Documentation.docx`
 
 ---
 
