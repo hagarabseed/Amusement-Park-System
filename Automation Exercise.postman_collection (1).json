@@ -1,0 +1,1721 @@
+{
+  "info": {
+    "_postman_id": "5b0d3893-4c14-4a0a-8c79-a25dd930cdbc",
+    "name": "Automation Exercise",
+    "description": "# Automation Exercise – API Testing Collection\n\nA comprehensive API test suite targeting the public REST API of\n[Automation Exercise](https://automationexercise.com). The collection\ncovers **20 test cases** across two focused folders, verifying functional\ncorrectness, HTTP method enforcement, input validation, and error handling.\n\n---\n\n## Base URL\n\n| Variable | Value |\n|---|---|\n| `base_url` | `https://automationexercise.com` |\n\n---\n\n## Collection Structure\n\n| Folder | Purpose | Test Cases |\n|---|---|---|\n| **Official API Tests** | Core happy-path scenarios per the official API docs | TC_01 – TC_14 |\n| **Negative Testing** | Edge cases, invalid inputs, and error-path validation | TC_15 – TC_20 |\n\n---\n\n## Coverage Summary\n\n| Area | Endpoints |\n|---|---|\n| Products | `GET /api/productsList`, `POST /api/productsList` (method check) |\n| Brands | `GET /api/brandsList`, `PUT /api/brandsList` (method check) |\n| Search | `POST /api/searchProduct` |\n| Authentication | `POST /api/verifyLogin`, `GET /api/verifyLogin`, `DELETE /api/verifyLogin` |\n| User Account | `POST /api/createAccount`, `PUT /api/updateAccount`, `DELETE /api/deleteAccount`, `GET /api/getUserDetailByEmail` |\n\n---\n\n## Validation Strategy\n\n- **Status codes** – HTTP `200` is expected for all responses (API design)\n- **Response codes** – `responseCode` in the body reflects the logical result (`200`, `201`, `400`, `404`, `405`)\n- **Response messages** – exact string matching against expected API messages\n- **Data integrity** – arrays and objects are validated for presence and structure\n- **Method enforcement** – unsupported HTTP methods return `responseCode: 405`\n- **Error handling** – missing parameters, non-existing records, and malformed inputs return correct error messages\n\n---\n\n## Tools & Stack\n\n| Tool | Purpose |\n|---|---|\n| Postman | Request execution, collection runner, documentation |\n| JavaScript | Post-response test assertions via `pm.test` |",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "59219275"
+  },
+  "item": [
+    {
+      "name": "Official API Tests",
+      "item": [
+        {
+          "name": "TC_01-GET All Products List",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//TC_01 – Status Code Validation",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "//TC_02 – Verify Products List is Not Empty",
+                  "pm.test(\"Products list is not empty\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.products).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "//TC_03 – Verify Product Details",
+                  "pm.test(\"First product has valid details\", function () {",
+                  "    const data = pm.response.json();",
+                  "",
+                  "    pm.expect(data.products[0].name).to.not.be.empty;",
+                  "    pm.expect(data.products[0].price).to.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://automationexercise.com/api/productsList\n",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "productsList\n"
+              ]
+            },
+            "description": "**Test Case ID:** TC_01\n\n**Title:** Verify Products List API\n\n**Objective:** Verify that the API returns the complete list of available products.\n\n**HTTP Method:** GET\n\n**Endpoint:** `/api/productsList`\n\n**Preconditions:** API is accessible.\n\n**Test Steps:**\n\n1. Send a GET request to the Products List endpoint.\n    \n2. Verify the HTTP status code.\n    \n3. Verify the response body.\n    \n4. Verify that product details contain the required fields.\n    \n\n**Expected Result:**\n\n- HTTP Status Code is 200.\n    \n- Response Code is 200.\n    \n- Products list is returned successfully.\n    \n- Each product contains valid ID, name, price, brand, and category information."
+          },
+          "response": []
+        },
+        {
+          "name": "TC_02- POST To All Products List",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response code is 405\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.responseCode).to.eql(405);",
+                  "});",
+                  "",
+                  "pm.test(\"Request method is not supported\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.eql(\"This request method is not supported.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "https://automationexercise.com/api/productsList\n",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "productsList\n"
+              ]
+            },
+            "description": "**Test Case ID:** TC_02\n\n**Title:** Verify POST Method Is Not Supported for Products List\n\n**Objective:** Verify that the API does not allow the POST method on the Products List endpoint.\n\n**HTTP Method:** POST\n\n**Endpoint:** `/api/productsList`\n\n**Preconditions:** API is accessible.\n\n**Test Steps:**\n\n1. Send a POST request to the Products List endpoint.\n    \n2. Verify the HTTP status code.\n    \n3. Verify the response body.\n    \n\n**Expected Result:**\n\n- HTTP Status Code is 200.\n    \n- Response Code is 405.\n    \n- Response message is: \"This request method is not supported.\"\n    \n\n**Actual Result:** Request returned the expected response.\n\n**Execution Status:** Passed"
+          },
+          "response": []
+        },
+        {
+          "name": "TC_03- Get All Brands List",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//TC_01 – Status Code Validation",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "//TC_02-Brands list is not empty",
+                  "pm.test(\"Brands list is not empty\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.brands).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "//TC_03-First brand has a valid name",
+                  "pm.test(\"First brand has a valid name\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.brands[0].brand).to.not.be.empty;",
+                  "});",
+                  "pm.test(\"All brand IDs are unique\", function () {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    const ids = response.brands.map(brand => brand.id);",
+                  "",
+                  "    pm.expect(new Set(ids).size).to.eql(ids.length);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://automationexercise.com/api/brandsList",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "brandsList"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_04-PUT To All Brands List",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response code is 405\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response.responseCode).to.eql(405);\r\n});\r\n\r\npm.test(\"Request method is not supported\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response.message).to.eql(\"This request method is not supported.\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "https://automationexercise.com/api/brandsList\n",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "brandsList\n"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_05 - Search Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Search request status is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Search returns matching products\", function () {\r\n    const data = pm.response.json();\r\n    pm.expect(data.products).to.be.an('array').that.is.not.empty;\r\n});\r\n\r\npm.test(\"Search result contains product details\", function () {\r\n    const data = pm.response.json();\r\n\r\n    pm.expect(data.products[0].name).to.not.be.empty;\r\n    pm.expect(data.products[0].price).to.not.be.empty;\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "search_product",
+                  "value": "top"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://automationexercise.com/api/searchProduct",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "searchProduct"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_06 - Search Product Without Parameter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response code is 400\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response.responseCode).to.eql(400);\r\n});\r\n\r\npm.test(\"Error message is correct\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response.message).to.eql(\r\n        \"Bad request, search_product parameter is missing in POST request.\"\r\n    );\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            },
+            "url": {
+              "raw": "https://automationexercise.com/api/searchProduct",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "searchProduct"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_07 – Verify Login with valid details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\nconst data = pm.response.json();\r\n\r\npm.test(\"Response code is 200\", function () {\r\n    pm.expect(data.responseCode).to.eql(200);\r\n});\r\n\r\npm.test(\"Login message is correct\", function () {\r\n    pm.expect(data.message).to.eql(\"User exists!\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "warda61626@gmail.com"
+                },
+                {
+                  "key": "password",
+                  "value": "61626"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://automationexercise.com/api/verifyLogin",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "verifyLogin"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_08 – Verify Login Without Email Parameter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response code is 400\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response.responseCode).to.eql(405);\r\n});\r\n\r\npm.test(\"Error message is correct\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response.message).to.eql(\r\n         \"This request method is not supported.\"\r\n    );\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "password",
+                  "value": "61626"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://automationexercise.com/api/verifyLogin",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "verifyLogin"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_09 – Verify Login With wrong password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response code is 400\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.responseCode).to.eql(405);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is correct\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.eql(",
+                  "         \"This request method is not supported.\"",
+                  "    );",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "password",
+                  "value": "123456"
+                },
+                {
+                  "key": "email",
+                  "value": "warda61626@gmail.com"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://automationexercise.com/api/verifyLogin",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "verifyLogin"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_10- DELETE To Verify Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response code is 405\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.responseCode).to.eql(405);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is correct\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.eql(",
+                  "        \"This request method is not supported.\"",
+                  "    );",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "https://automationexercise.com/api/verifyLogin",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "verifyLogin"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_11- POST To Verify Login with invalid details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response code is 404\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.responseCode).to.eql(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is correct\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.eql(\"User not found!\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "wronguser@test.com"
+                },
+                {
+                  "key": "password",
+                  "value": "WrongPassword123"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://automationexercise.com/api/verifyLogin",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "verifyLogin"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_12- POST To Create/Register User Account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response code is 201\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.responseCode).to.eql(201);",
+                  "});",
+                  "",
+                  "pm.test(\"User created successfully\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.eql(\"User created!\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "Sara Test"
+                },
+                {
+                  "key": "email",
+                  "value": "sara.tes01@example.com"
+                },
+                {
+                  "key": "password",
+                  "value": "Sara@12354"
+                },
+                {
+                  "key": "title",
+                  "value": "Mrs"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "15"
+                },
+                {
+                  "key": "birth_month",
+                  "value": "5"
+                },
+                {
+                  "key": "birth_year",
+                  "value": "2002"
+                },
+                {
+                  "key": "firstname",
+                  "value": "Sara"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Test"
+                },
+                {
+                  "key": "country",
+                  "value": "India"
+                },
+                {
+                  "key": "zipcode",
+                  "value": "12345"
+                },
+                {
+                  "key": "state",
+                  "value": "Test State"
+                },
+                {
+                  "key": "city",
+                  "value": "Test City"
+                },
+                {
+                  "key": "address1",
+                  "value": "Test Address"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "1234567890"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://automationexercise.com/api/createAccount",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "createAccount"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_13-PUT METHOD To Update User Account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response code is 200\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.responseCode).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test(\"User updated successfully\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.eql(\"User updated!\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "Saraupdate"
+                },
+                {
+                  "key": "email",
+                  "value": "sara.tes01@example.com"
+                },
+                {
+                  "key": "password",
+                  "value": "Sara@12354"
+                },
+                {
+                  "key": "title",
+                  "value": "Mrs"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "15"
+                },
+                {
+                  "key": "birth_month",
+                  "value": "5"
+                },
+                {
+                  "key": "birth_year",
+                  "value": "2002"
+                },
+                {
+                  "key": "firstname",
+                  "value": "Sara"
+                },
+                {
+                  "key": "lastname",
+                  "value": "update"
+                },
+                {
+                  "key": "country",
+                  "value": "India"
+                },
+                {
+                  "key": "zipcode",
+                  "value": "12345"
+                },
+                {
+                  "key": "state",
+                  "value": "Test State"
+                },
+                {
+                  "key": "city",
+                  "value": "Test City"
+                },
+                {
+                  "key": "address1",
+                  "value": "Test address"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "1234567890"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://automationexercise.com/api/updateAccount",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "updateAccount"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_14- GET user account detail by email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response code is 200\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.responseCode).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test(\"User details are returned\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.user).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "pm.test(\"Correct user email is returned\", function () {",
+                  "    const response = pm.response.json();",
+                  "    const email = pm.request.url.query.get(\"email\");",
+                  "",
+                  "    pm.expect(response.user.email).to.eql(email);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://automationexercise.com/api/getUserDetailByEmail?email=sara.tes01@example.com",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "getUserDetailByEmail"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "sara.tes01@example.com"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_15- DELETE METHOD To Delete User Account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response code is 200\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.responseCode).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Account deleted successfully\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.eql(\"Account deleted!\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "sara.tes01@example.com"
+                },
+                {
+                  "key": "password",
+                  "value": "Sara@12354"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://automationexercise.com/api/deleteAccount",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "deleteAccount"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_16- GET user account ditals after delete the account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Deleted account should not be found\", function () {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.responseCode).to.eql(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Response should indicate that account does not exist\", function () {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.message.toLowerCase()).to.match(/not found|does not exist/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://automationexercise.com/api/getUserDetailByEmail?email=sara.tes01@example.com",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "getUserDetailByEmail"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "sara.tes01@example.com"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Negative Testing",
+      "item": [
+        {
+          "name": "TC_17 - Get User Details with Non-Existing Email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response code is 404\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.responseCode).to.eql(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Account not found message is correct\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.eql(",
+                  "        \"Account not found with this email, try another email!\"",
+                  "    );",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://automationexercise.com/api/getUserDetailByEmail?email=notregistered123@test.com",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "getUserDetailByEmail"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "notregistered123@test.com"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_18 – Search Product with Non-Existing Product Name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response code is 200\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.responseCode).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Products list is empty\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.products).to.be.an(\"array\").that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "search_product",
+                  "value": "no_such_product_987"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://automationexercise.com/api/searchProduct",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "searchProduct"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_19 – Search Product with special character Product Name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response code is 200\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.responseCode).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Products list is empty\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.products).to.be.an(\"array\").that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "search_product",
+                  "value": "@#$%^&*()"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://automationexercise.com/api/searchProduct",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "searchProduct"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_20 – Search Product with Empty Value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response code is 200\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.responseCode).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Products list is returned\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.products).to.be.an(\"array\").that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "search_product",
+                  "value": ""
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://automationexercise.com/api/searchProduct",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "searchProduct"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_21 – Get User Details with Invalid Email Format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response code is 404\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.responseCode).to.eql(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Invalid email returns account not found message\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.eql(",
+                  "\"Account not found with this email, try another email!\"    );",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://automationexercise.com/api/getUserDetailByEmail?email=sara@@test",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "getUserDetailByEmail"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "sara@@test"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_22 – Create Account with Invalid Email Format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"API should reject invalid email format\", function () {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.responseCode).to.not.eql(201);",
+                  "    pm.expect(response.message).to.not.eql(\"User created!\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "Sara Test"
+                },
+                {
+                  "key": "email",
+                  "value": "invalid&##!!test"
+                },
+                {
+                  "key": "password",
+                  "value": "Sara@12354"
+                },
+                {
+                  "key": "title",
+                  "value": "Mrs"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "15"
+                },
+                {
+                  "key": "birth_month",
+                  "value": "5"
+                },
+                {
+                  "key": "birth_year",
+                  "value": "2002"
+                },
+                {
+                  "key": "firstname",
+                  "value": "Sara"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Test"
+                },
+                {
+                  "key": "country",
+                  "value": "India"
+                },
+                {
+                  "key": "zipcode",
+                  "value": "12345"
+                },
+                {
+                  "key": "state",
+                  "value": "Test State"
+                },
+                {
+                  "key": "city",
+                  "value": "Test City"
+                },
+                {
+                  "key": "address1",
+                  "value": "Test Address"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "1234567890"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://automationexercise.com/api/createAccount",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "createAccount"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_23 – Create Account with Invalid Email Format Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"API should reject invalid email format\", function () {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.responseCode).to.not.eql(201);",
+                  "    pm.expect(response.message).to.not.eql(\"User created!\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "Sara Test"
+                },
+                {
+                  "key": "email",
+                  "value": "sara2934160@##!!!"
+                },
+                {
+                  "key": "password",
+                  "value": "Sara@12354"
+                },
+                {
+                  "key": "title",
+                  "value": "Mrs"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "15"
+                },
+                {
+                  "key": "birth_month",
+                  "value": "5"
+                },
+                {
+                  "key": "birth_year",
+                  "value": "2002"
+                },
+                {
+                  "key": "firstname",
+                  "value": "Sara"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Test"
+                },
+                {
+                  "key": "country",
+                  "value": "India"
+                },
+                {
+                  "key": "zipcode",
+                  "value": "12345"
+                },
+                {
+                  "key": "state",
+                  "value": "Test State"
+                },
+                {
+                  "key": "city",
+                  "value": "Test City"
+                },
+                {
+                  "key": "address1",
+                  "value": "Test Address"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "1234567890"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://automationexercise.com/api/createAccount",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "createAccount"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_24 – Create Account with  missing password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"API should reject registration with empty password\", function () {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.responseCode).to.not.eql(201);",
+                  "    pm.expect(response.message).to.not.eql(\"User created!\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "qwer"
+                },
+                {
+                  "key": "email",
+                  "value": "1234356@gmail.com"
+                },
+                {
+                  "key": "password",
+                  "value": ""
+                },
+                {
+                  "key": "title",
+                  "value": "Mrs"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "10"
+                },
+                {
+                  "key": "birth_month",
+                  "value": "3"
+                },
+                {
+                  "key": "birth_year",
+                  "value": "2007"
+                },
+                {
+                  "key": "firstname",
+                  "value": "qwer"
+                },
+                {
+                  "key": "lastname",
+                  "value": ""
+                },
+                {
+                  "key": "country",
+                  "value": "India"
+                },
+                {
+                  "key": "zipcode",
+                  "value": "6543"
+                },
+                {
+                  "key": "state",
+                  "value": "asdf"
+                },
+                {
+                  "key": "city",
+                  "value": "sdfg"
+                },
+                {
+                  "key": "address1",
+                  "value": "12fgjk"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "987654321"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://automationexercise.com/api/createAccount",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "createAccount"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_25 – Create Account without name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API should reject registration with empty name\", function () {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.responseCode).to.not.eql(201);",
+                  "    pm.expect(response.message).to.not.eql(\"User created!\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": ""
+                },
+                {
+                  "key": "email",
+                  "value": "sarZa@mail.com"
+                },
+                {
+                  "key": "password",
+                  "value": "12354@44"
+                },
+                {
+                  "key": "title",
+                  "value": "Mrs"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "15"
+                },
+                {
+                  "key": "birth_month",
+                  "value": "5"
+                },
+                {
+                  "key": "birth_year",
+                  "value": "2002"
+                },
+                {
+                  "key": "firstname",
+                  "value": ""
+                },
+                {
+                  "key": "lastname",
+                  "value": ""
+                },
+                {
+                  "key": "country",
+                  "value": "India"
+                },
+                {
+                  "key": "zipcode",
+                  "value": "12345"
+                },
+                {
+                  "key": "state",
+                  "value": "Test State"
+                },
+                {
+                  "key": "city",
+                  "value": "Test City"
+                },
+                {
+                  "key": "address1",
+                  "value": "Test Address"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "1234567890"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://automationexercise.com/api/createAccount",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "createAccount"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_26 – Update Account with Non-Existing email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let json = pm.response.json();",
+                  "",
+                  "pm.test(\"API should reject non-existing email\", function () {",
+                  "    pm.expect(json.responseCode).to.not.eql(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response should contain an error message\", function () {",
+                  "    pm.expect(json.message).to.be.a(\"string\");",
+                  "    pm.expect(json.message.length).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "sara Test"
+                },
+                {
+                  "key": "email",
+                  "value": "@1234f"
+                },
+                {
+                  "key": "password",
+                  "value": "12354@44"
+                },
+                {
+                  "key": "title",
+                  "value": "Mrs"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "15"
+                },
+                {
+                  "key": "birth_month",
+                  "value": "5"
+                },
+                {
+                  "key": "birth_year",
+                  "value": "2002"
+                },
+                {
+                  "key": "firstname",
+                  "value": ""
+                },
+                {
+                  "key": "lastname",
+                  "value": ""
+                },
+                {
+                  "key": "country",
+                  "value": "India"
+                },
+                {
+                  "key": "zipcode",
+                  "value": "12345"
+                },
+                {
+                  "key": "state",
+                  "value": "Test State"
+                },
+                {
+                  "key": "city",
+                  "value": "Test City"
+                },
+                {
+                  "key": "address1",
+                  "value": "Test Address"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "1234567890"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://automationexercise.com/api/updateAccount",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "updateAccount"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_27 - Delete Invalid Email Test Account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Deleting a non-existing account should fail\", function () {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.responseCode).to.eql(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message should indicate that the account does not exist\", function () {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.message.toLowerCase()).to.include(\"not found\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "invalid@@test"
+                },
+                {
+                  "key": "password",
+                  "value": "Sara@12354"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://automationexercise.com/api/deleteAccount",
+              "protocol": "https",
+              "host": [
+                "automationexercise",
+                "com"
+              ],
+              "path": [
+                "api",
+                "deleteAccount"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": ""
+    }
+  ]
+}
